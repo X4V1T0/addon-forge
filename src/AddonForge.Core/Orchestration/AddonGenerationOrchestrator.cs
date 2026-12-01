@@ -33,7 +33,8 @@ public record NewAddonInput(
     IReadOnlyList<string>? SharedPaths = null,
     SourceKind SourceKind = SourceKind.GitRepo,
     bool HostNetwork = false,
-    IReadOnlyList<string>? ManualPorts = null);
+    IReadOnlyList<string>? ManualPorts = null,
+    bool HostDbus = false);
 
 public record AddonGenerationOutcome(RepoAnalysisResult Analysis, GeneratedAddonFiles Files);
 
@@ -182,6 +183,7 @@ public class AddonGenerationOrchestrator(
             Ingress = input.Ingress,
             IngressPort = input.IngressPort,
             HostNetwork = input.HostNetwork,
+            HostDbus = input.HostDbus,
             ManualPorts = input.ManualPorts ?? [],
             DockerfileContent = dockerfileContent,
             MapEntries = input.MapEntries ?? [],
@@ -252,6 +254,7 @@ public class AddonGenerationOrchestrator(
             Ingress = input.Ingress,
             IngressPort = input.IngressPort,
             HostNetwork = input.HostNetwork,
+            HostDbus = input.HostDbus,
             ManualPorts = input.ManualPorts ?? [],
             DockerfileContent = ImageSourceGenerator.BuildSyntheticDockerfile(reference, inspection),
             MapEntries = input.MapEntries ?? [],

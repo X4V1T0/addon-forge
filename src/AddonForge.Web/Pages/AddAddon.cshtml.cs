@@ -154,7 +154,8 @@ public class AddAddonModel(
                 SharedPaths: ParseLines(Input.SharedPaths),
                 SourceKind: Input.SourceKind,
                 HostNetwork: Input.HostNetwork,
-                ManualPorts: ParseLines(Input.ManualPorts));
+                ManualPorts: ParseLines(Input.ManualPorts),
+                HostDbus: Input.HostDbus);
 
             // A DockerImage addon has no branch concept at all - only tags
             // (see VersionCheckService) - so it's always tracked as Tag,
@@ -297,6 +298,9 @@ public class AddAddonModel(
 
         [Display(Name = "Run on the host network")]
         public bool HostNetwork { get; set; }
+
+        [Display(Name = "Access the host's D-Bus (Bluetooth)")]
+        public bool HostDbus { get; set; }
 
         [Display(Name = "Manual ports")]
         public string? ManualPorts { get; set; }

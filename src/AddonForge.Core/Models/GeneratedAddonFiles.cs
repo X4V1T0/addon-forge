@@ -57,6 +57,9 @@ public class AddonGenerationRequest
     /// <summary>See ManagedAddon.HostNetwork.</summary>
     public bool HostNetwork { get; init; }
 
+    /// <summary>See ManagedAddon.HostDbus.</summary>
+    public bool HostDbus { get; init; }
+
     /// <summary>See ManagedAddon.ManualPorts.</summary>
     public IReadOnlyList<string> ManualPorts { get; init; } = [];
 

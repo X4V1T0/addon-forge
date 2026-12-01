@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.49
+
+- New per-addon option **Access the host's D-Bus (Bluetooth)**, written as `host_dbus: true` in the
+  generated `config.yaml`. Needed by apps that use Bluetooth through the host's BlueZ stack (e.g.
+  meshcore-proxy over BLE). Available when adding an addon and in its Networking card; left out of
+  `config.yaml` entirely when off, so existing addons are unchanged.
+
+## 0.1.48
+
+- Fix: updates were never detected for apps with date-based tags (NPMPlus: `2026-07-24-r1`). Version
+  parsing cut the tag at its first `-`, keeping only the year, so every tag from the same year compared
+  equal. `YYYY-MM-DD[-xN]` tags are now compared by full date and revision.
+- Fix: a git-sourced addon's "latest tag" was whatever git's own version sort put first, which ranks
+  non-numeric tags (NPMPlus's `php-rewrite`) above every numeric one. The latest tag is now picked by
+  parsed version, as for Docker images.
+- Pre-release tags (`-b1`, `-beta`, `-rc.2`, `-alpha`, ...) are no longer offered as updates. A source
+  that has published nothing but pre-releases still falls back to the newest of those.
+
 ## 0.1.47
 
 - Fix: an app whose own entrypoint creates directories as root inside a persisted/shared path before

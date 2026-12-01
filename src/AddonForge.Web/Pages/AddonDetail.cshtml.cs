@@ -306,7 +306,7 @@ public class AddonDetailModel(
     /// `network_mode: host`) and regenerates immediately.
     /// </summary>
     public async Task<IActionResult> OnPostSetNetworkingAsync(
-        string slug, bool hostNetwork, string? manualPorts, CancellationToken ct)
+        string slug, bool hostNetwork, bool hostDbus, string? manualPorts, CancellationToken ct)
     {
         var addon = await repository.GetBySlugAsync(slug, ct);
         if (addon is null)
@@ -315,6 +315,7 @@ public class AddonDetailModel(
         }
 
         addon.HostNetwork = hostNetwork;
+        addon.HostDbus = hostDbus;
         addon.ManualPorts = string.IsNullOrWhiteSpace(manualPorts)
             ? []
             : [.. manualPorts.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];

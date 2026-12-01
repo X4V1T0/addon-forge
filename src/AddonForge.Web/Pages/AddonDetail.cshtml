@@ -263,6 +263,11 @@
                        checked="@(addon.HostNetwork ? "checked" : null)" />
                 <label class="form-check-label" for="hostNetworkCheck">Run on the host network</label>
             </div>
+            <div class="form-check mb-2">
+                <input type="checkbox" name="hostDbus" value="true" class="form-check-input" id="hostDbusCheck"
+                       checked="@(addon.HostDbus ? "checked" : null)" />
+                <label class="form-check-label" for="hostDbusCheck">Access the host's D-Bus (<code>host_dbus</code>, for Bluetooth)</label>
+            </div>
             <textarea name="manualPorts" class="form-control font-monospace mb-2" rows="3"
                       placeholder="80/tcp:80:HTTP&#10;443/tcp:443:HTTPS&#10;81/tcp:81:Admin UI">@string.Join('\n', addon.ManualPorts)</textarea>
             <button type="submit" class="btn btn-outline-secondary">Save &amp; regenerate</button>

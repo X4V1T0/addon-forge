@@ -20,6 +20,48 @@ public class ImageTagPickerTests
     }
 
     [Fact]
+    public void PickLatest_DateTags_PicksMostRecentDate()
+    {
+        var best = ImageTagPicker.PickLatest(
+            ["2026-01-01-b1", "2026-07-24-r1", "2026-11-18-r1", "2026-10-22-r1", "caddy-360", "latest", "develop"]);
+
+        Assert.Equal("2026-11-18-r1", best);
+    }
+
+    [Fact]
+    public void PickLatest_NewerBetaDateTag_IsIgnored()
+    {
+        var best = ImageTagPicker.PickLatest(["2026-11-18-r1", "2026-11-20-b1", "2026-11-20-b2"]);
+
+        Assert.Equal("2026-11-18-r1", best);
+    }
+
+    [Fact]
+    public void PickLatest_NewerSemverPrerelease_IsIgnored()
+    {
+        Assert.Equal("v1.6.3", ImageTagPicker.PickLatest(["v1.6.3", "v1.7.0-beta.1", "v1.7.0-rc1"]));
+    }
+
+    [Fact]
+    public void PickLatest_OnlyPrereleases_FallsBackToHighest()
+    {
+        Assert.Equal("2026-01-05-b2", ImageTagPicker.PickLatest(["2026-01-01-b1", "2026-01-05-b2"]));
+    }
+
+    [Theory]
+    [InlineData("2026-01-01-b1", true)]
+    [InlineData("v1.7.0-beta.1", true)]
+    [InlineData("1.2.0-rc1", true)]
+    [InlineData("2026-07-24-r1", false)]
+    [InlineData("v1.6.3-debian", false)]
+    [InlineData("3.19-alpine", false)]
+    [InlineData("v1.6.3", false)]
+    public void IsPrerelease_RecognizesPrereleaseSegmentsOnly(string tag, bool expected)
+    {
+        Assert.Equal(expected, ImageTagPicker.IsPrerelease(tag));
+    }
+
+    [Fact]
     public void PickLatest_EmptyList_ReturnsNull()
     {
         Assert.Null(ImageTagPicker.PickLatest([]));

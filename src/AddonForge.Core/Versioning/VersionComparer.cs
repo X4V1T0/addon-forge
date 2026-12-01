@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace AddonForge.Core.Versioning;
 
 /// <summary>
@@ -9,6 +11,10 @@ namespace AddonForge.Core.Versioning;
 /// </summary>
 public static class VersionComparer
 {
+    /// <summary>YYYY-MM-DD, optionally followed by a build/revision suffix like "-r1" or "-b2".</summary>
+    private static readonly Regex DateTagPattern = new(
+        @"^v?(?<y>\d{4})-(?<m>\d{2})-(?<d>\d{2})(?:-[A-Za-z]*(?<rev>\d+))?$", RegexOptions.CultureInvariant);
+
     public static bool IsNewer(string? candidateRef, string? currentRef)
     {
         if (string.IsNullOrEmpty(candidateRef))
@@ -36,6 +42,19 @@ public static class VersionComparer
 
     public static bool TryParseVersion(string raw, out Version version)
     {
+        // Date-based tags (e.g. NPMPlus's "2026-07-24-r1") have to be handled
+        // before the generic suffix cut below, which would otherwise keep
+        // only the year - making every tag from the same year compare equal.
+        var dateMatch = DateTagPattern.Match(raw.Trim());
+        if (dateMatch.Success)
+        {
+            var revision = dateMatch.Groups["rev"].Success ? int.Parse(dateMatch.Groups["rev"].Value) : 0;
+            version = new Version(
+                int.Parse(dateMatch.Groups["y"].Value), int.Parse(dateMatch.Groups["m"].Value),
+                int.Parse(dateMatch.Groups["d"].Value), revision);
+            return true;
+        }
+
         var normalized = raw.Trim().TrimStart('v', 'V');
 
         var cutIndex = normalized.IndexOfAny(['-', '+']);

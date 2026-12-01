@@ -17,6 +17,19 @@ public class VersionComparerTests
         Assert.Equal(expected, VersionComparer.IsNewer(candidate, current));
     }
 
+    // Regression test: date-based tags (NPMPlus) used to be cut at the first
+    // "-", leaving only the year - so every 2026 tag compared equal.
+    [Theory]
+    [InlineData("2026-11-18-r1", "2026-07-24-r1", true)]
+    [InlineData("2026-07-24-r2", "2026-07-24-r1", true)]
+    [InlineData("2026-07-24-r1", "2026-07-24-r1", false)]
+    [InlineData("2026-01-01-b1", "2026-07-24-r1", false)]
+    [InlineData("2027-01-01", "2026-12-31-r9", true)]
+    public void IsNewer_DateTags_ComparesFullDate(string candidate, string current, bool expected)
+    {
+        Assert.Equal(expected, VersionComparer.IsNewer(candidate, current));
+    }
+
     [Fact]
     public void IsNewer_NoCurrentRef_AnyCandidateIsNewer()
     {

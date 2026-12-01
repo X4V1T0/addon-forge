@@ -57,6 +57,7 @@ public class AddonUpdateService(
             SourceRefType = refType,
             TrackedBranch = trackedBranch,
             HostNetwork = input.HostNetwork,
+            HostDbus = input.HostDbus,
             ManualPorts = [.. input.ManualPorts ?? []],
             DockerfilePath = input.DockerfilePath,
             MapEntries = [.. input.MapEntries ?? []],
@@ -121,7 +122,7 @@ public class AddonUpdateService(
                         version, addon.Ingress, addon.IngressPort, addon.DockerfilePath, addon.MapEntries,
                         addon.ManualEnvVars, addon.ConfigFileTemplate, addon.ConfigFileDestPath,
                         addon.AllowDistrolessDebugShell, addon.PersistentPaths, addon.SharedPaths, addon.SourceKind,
-                        addon.HostNetwork, addon.ManualPorts),
+                        addon.HostNetwork, addon.ManualPorts, addon.HostDbus),
                     ct);
 
                 addon.DetectedPersistentPaths = [.. outcome.Analysis.PersistentPathCandidates];
@@ -224,7 +225,7 @@ public class AddonUpdateService(
                 addon.CurrentVersion ?? "0.1.0", addon.Ingress, addon.IngressPort, addon.DockerfilePath,
                 addon.MapEntries, addon.ManualEnvVars, addon.ConfigFileTemplate, addon.ConfigFileDestPath,
                 addon.AllowDistrolessDebugShell, addon.PersistentPaths, addon.SharedPaths, addon.SourceKind,
-                addon.HostNetwork, addon.ManualPorts),
+                addon.HostNetwork, addon.ManualPorts, addon.HostDbus),
             ct);
 
         addon.DetectedPersistentPaths = [.. outcome.Analysis.PersistentPathCandidates];

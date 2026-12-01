@@ -317,6 +317,15 @@
                         bind those ports on the host.
                     </div>
                 </div>
+                <div class="form-check mb-2">
+                    <input asp-for="Input.HostDbus" class="form-check-input" />
+                    <label asp-for="Input.HostDbus" class="form-check-label"></label>
+                    <div class="form-text">
+                        Maps to <code>host_dbus</code>. Needed by apps that use Bluetooth through the host's
+                        BlueZ stack (e.g. a BLE radio via <code>bleak</code>) — the HA equivalent of
+                        <code>-v /var/run/dbus:/var/run/dbus</code> in a <code>docker run</code> command.
+                    </div>
+                </div>
                 <div class="mb-3">
                     <label asp-for="Input.ManualPorts" class="form-label"></label>
                     <textarea asp-for="Input.ManualPorts" class="form-control font-monospace" rows="3"

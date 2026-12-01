@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.RegularExpressions;
 using AddonForge.Core.Abstractions;
 using AddonForge.Core.Models;
+using AddonForge.Core.Versioning;
 using Microsoft.Extensions.Options;
 
 namespace AddonForge.Infrastructure.Git;
@@ -33,19 +34,27 @@ public class GitCliClient(IOptionsMonitor<GitOptions> options) : IGitClient
     public async Task<string?> GetLatestTagAsync(string repoUrl, CancellationToken ct)
     {
         var output = await RunGitAsync(["ls-remote", "--tags", "--refs", "--sort=-v:refname", ApplyAuth(repoUrl)], ct);
-        var firstLine = output.Split('\n', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
-        if (firstLine is null)
-        {
-            return null;
-        }
+        var tags = output.Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            .Select(ParseTagName)
+            .OfType<string>()
+            .ToList();
 
-        var tabIndex = firstLine.IndexOf('\t');
+        // git's own version sort puts non-numeric tags (e.g. a stray
+        // "php-rewrite" feature tag) *ahead* of every numeric one, so its
+        // first line can't be trusted as "latest". Pick by parsed version
+        // instead, and only fall back to git's order when nothing parses.
+        return ImageTagPicker.PickLatest(tags) ?? tags.FirstOrDefault();
+    }
+
+    private static string? ParseTagName(string line)
+    {
+        var tabIndex = line.IndexOf('\t');
         if (tabIndex < 0)
         {
             return null;
         }
 
-        var refPath = firstLine[(tabIndex + 1)..].Trim();
+        var refPath = line[(tabIndex + 1)..].Trim();
         const string prefix = "refs/tags/";
         return refPath.StartsWith(prefix, StringComparison.Ordinal) ? refPath[prefix.Length..] : refPath;
     }

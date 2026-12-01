@@ -50,6 +50,12 @@ public class ManagedAddon
     public bool HostNetwork { get; set; }
 
     /// <summary>
+    /// Gives this addon the host's system D-Bus (`host_dbus`) - needed by any
+    /// app talking to Bluetooth through BlueZ (e.g. a BLE radio via bleak).
+    /// </summary>
+    public bool HostDbus { get; set; }
+
+    /// <summary>
     /// Manually declared ports (see Analysis.ManualPortParser for the exact
     /// syntax, one per line) - for an image that declares no
     /// EXPOSE/ExposedPorts at all (common for one built around

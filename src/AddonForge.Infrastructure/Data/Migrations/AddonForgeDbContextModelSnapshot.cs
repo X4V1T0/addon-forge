@@ -49,6 +49,9 @@ namespace AddonForge.Infrastructure.Data.Migrations
                     b.Property<string>("DockerfilePath")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("HostDbus")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("HostNetwork")
                         .HasColumnType("INTEGER");
 

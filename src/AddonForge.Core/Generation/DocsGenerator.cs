@@ -62,6 +62,17 @@ public static class DocsGenerator
             sb.AppendLine();
         }
 
+        if (request.HostDbus)
+        {
+            sb.AppendLine("## Bluetooth / D-Bus");
+            sb.AppendLine();
+            sb.AppendLine("This addon has access to the host's system D-Bus (`host_dbus: true`), which is how " +
+                           "it reaches the host's Bluetooth stack (BlueZ). It shares the Bluetooth adapter with " +
+                           "Home Assistant itself; a BLE device that is already connected to something else " +
+                           "(e.g. a phone app) usually can't be connected to from here at the same time.");
+            sb.AppendLine();
+        }
+
         if (!string.IsNullOrWhiteSpace(request.DocsSummary))
         {
             sb.AppendLine("## About");

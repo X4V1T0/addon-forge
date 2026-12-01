@@ -841,4 +841,39 @@ public class AddonConfigGeneratorTests
         Assert.False(Convert.ToBoolean(manifest["host_network"]));
         Assert.DoesNotContain("## Networking", files.Files["DOCS.md"]);
     }
+
+    // meshcore-proxy over BLE: bleak reaches BlueZ through the host's system
+    // D-Bus, which an addon only gets with host_dbus: true.
+    [Fact]
+    public void Generate_HostDbus_WritesHostDbusAndDocsSection()
+    {
+        const string dockerfile = "FROM python:3.12-slim\nUSER meshcore\nEXPOSE 5000\nENTRYPOINT [\"meshcore-proxy\"]\nCMD []\n";
+        var sourceFiles = new RepoSourceFiles { DockerfileContent = dockerfile };
+        var analysis = RepoAnalyzer.Analyze(sourceFiles);
+        var request = new AddonGenerationRequest
+        {
+            Slug = "meshcore_proxy", Name = "MeshCore Proxy", Description = "desc",
+            SourceRepoUrl = "ghcr.io/rgregg/meshcore-proxy", Version = "1.0.0", Ref = "v1.0.0",
+            DockerfileContent = dockerfile,
+            HostDbus = true,
+        };
+
+        var files = AddonConfigGenerator.Generate(analysis, request);
+
+        var deserializer = new DeserializerBuilder().Build();
+        var manifest = deserializer.Deserialize<Dictionary<object, object>>(files.Files["config.yaml"]);
+        Assert.True(Convert.ToBoolean(manifest["host_dbus"]));
+        Assert.Contains("## Bluetooth / D-Bus", files.Files["DOCS.md"]);
+    }
+
+    [Fact]
+    public void Generate_NoHostDbus_OmitsKeyAndDocsSection()
+    {
+        var files = GenerateFromSample();
+
+        var deserializer = new DeserializerBuilder().Build();
+        var manifest = deserializer.Deserialize<Dictionary<object, object>>(files.Files["config.yaml"]);
+        Assert.False(manifest.ContainsKey("host_dbus"));
+        Assert.DoesNotContain("## Bluetooth / D-Bus", files.Files["DOCS.md"]);
+    }
 }

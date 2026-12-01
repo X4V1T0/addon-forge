@@ -148,6 +148,7 @@ public static class AddonConfigGenerator
             Ingress = request.Ingress,
             IngressPort = request.Ingress ? request.IngressPort : null,
             HostNetwork = request.HostNetwork,
+            HostDbus = request.HostDbus ? true : null,
             Ports = request.Ingress ? [] : BuildPorts(ports),
             PortsDescription = request.Ingress ? [] : portsDescription,
             Map = BuildMapEntries(request.MapEntries, needsShareWrite: sharedPaths.Count > 0),

@@ -52,6 +52,14 @@ public class AddonManifest
     /// </summary>
     public bool HostNetwork { get; init; }
 
+    /// <summary>
+    /// `host_dbus: true` - mounts the host's system D-Bus into the container,
+    /// which is how an app reaches BlueZ (Bluetooth LE via bleak and similar).
+    /// Nullable so it's left out of config.yaml entirely unless enabled
+    /// (YamlSerialization omits nulls, but not `false`).
+    /// </summary>
+    public bool? HostDbus { get; init; }
+
     /// <summary>Key: "container_port/protocol" (e.g. "8080/tcp"). Value: suggested host port or null (let user pick).</summary>
     public Dictionary<string, int?> Ports { get; init; } = [];
 

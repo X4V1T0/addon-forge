@@ -1,5 +1,5 @@
 name: "Addon Forge"
-version: "0.1.47"
+version: "0.1.49"
 slug: "addon_forge"
 description: "Generates and watches Home Assistant addons from third-party Docker repos"
 url: "https://github.com/X4V1T0/addon-forge"

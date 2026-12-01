@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace AddonForge.Core.Versioning;
 
 /// <summary>
@@ -14,7 +16,30 @@ namespace AddonForge.Core.Versioning;
 /// </summary>
 public static class ImageTagPicker
 {
+    /// <summary>
+    /// A whole tag segment marking a pre-release: "-beta", "-rc.2", "-b1"
+    /// (NPMPlus's date tags use "-bN" for betas and "-rN" for releases).
+    /// Matched per segment so a build-variant suffix like "-debian" or
+    /// "-alpine" never counts.
+    /// </summary>
+    private static readonly Regex PrereleasePattern = new(
+        @"(?:^|[-.+_])(?:alpha|beta|rc|pre|preview|dev|nightly|canary|a|b)\.?\d*(?=$|[-.+_])",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    public static bool IsPrerelease(string tag) => PrereleasePattern.IsMatch(tag);
+
+    /// <summary>
+    /// Pre-releases are skipped - only a repo that has published nothing
+    /// but pre-releases falls back to picking among them, rather than
+    /// never reporting a version at all.
+    /// </summary>
     public static string? PickLatest(IEnumerable<string> tags)
+    {
+        var all = tags.ToList();
+        return PickHighest(all.Where(t => !IsPrerelease(t))) ?? PickHighest(all);
+    }
+
+    private static string? PickHighest(IEnumerable<string> tags)
     {
         string? best = null;
         Version? bestVersion = null;
